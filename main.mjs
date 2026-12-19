@@ -34,10 +34,11 @@ function dedupe(buf) {
   if (limit > w && buf[limit - 1] === 10) limit--;
   if (limit <= w) return out.subarray(0, w);
 
-  // Hash table sized from input bytes (rows average well over 4
-  // bytes); grows by rehash if short rows fill it past 70%.
+  // Hash table sized from input bytes (a CSV row averages well over
+  // 16 bytes); grows by rehash if short rows fill it past 70%, so
+  // the table stays lean on normal rows and correct on tiny ones.
   let cap = 16;
-  while (cap * 4 < len) cap <<= 1;
+  while (cap * 16 < len) cap <<= 1;
   let starts = new Int32Array(cap).fill(-1);
   let lens = new Int32Array(cap);
   let used = 0;
